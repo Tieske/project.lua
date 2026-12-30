@@ -45,6 +45,8 @@ Here's a list of things to do when using this template:
 
 * Commit all changes, and push to the repo.
 
+* Once CI has run for the first time, claim the project in its Coveralls settings so visitors can see the actual source files on Coveralls.
+
 
 ## 1.3 Workflows
 
