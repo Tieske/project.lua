@@ -17,6 +17,7 @@ This template is **very** opinionated. It assumes a.o.;
 - Ldoc for documentation generation.
 - Github for code repositories
 - Github Actions for CI
+- Coveralls for coverage reporting
 
 The reasons behind many choices and settings can be [found below](#1_5_Choices_explained).
 
@@ -44,6 +45,8 @@ Here's a list of things to do when using this template:
 * Run `make` and follow the interactive prompts to initialize the repo.
 
 * Commit all changes, and push to the repo.
+
+* If you don't need a CLI script, drop the `./bin` directory (and adjust `config.ld` and the `scm` rockspec)
 
 * Once CI has run for the first time, claim the project in its Coveralls settings so visitors can see the actual source files on Coveralls.
 
