@@ -53,18 +53,7 @@ Here's a list of things to do when using this template:
 * To let the `deploy` workflow upload new rockspecs to LuaRocks automatically, add a
   repository secret named `LUAROCKS_APIKEY` (repo "Settings" -> "Secrets and variables" ->
   "Actions" -> "New repository secret") containing a LuaRocks API key with upload rights for
-  the module.
-
-* LuaRocks requires the *first* upload of a new package/module to be done manually (LuaRocks
-  won't create a brand new package from CI). So before relying on the `deploy` workflow, do
-  one manual upload from the command line:
-
-    ```
-    luarocks upload [module-name]-scm-1.rockspec --api-key=<your-api-key>
-    ```
-
-  After that initial upload exists, the `deploy` workflow will handle all subsequent (scm and
-  tagged) uploads automatically.
+  the module. (NOTE: the first upload must be done manual)
 
 
 ## 1.3 Workflows
