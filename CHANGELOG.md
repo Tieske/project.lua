@@ -34,6 +34,7 @@ The scope of what is covered by the version number excludes:
 
 - a fix
 - a change
+- document the Coveralls project-claim step in getting started
 
 ### Version 0.1.0, released 01-Jan-2022
 
