@@ -50,6 +50,11 @@ Here's a list of things to do when using this template:
 
 * Once CI has run for the first time, claim the project in its Coveralls settings so visitors can see the actual source files on Coveralls.
 
+* To let the `deploy` workflow upload new rockspecs to LuaRocks automatically, add a
+  repository secret named `LUAROCKS_APIKEY` (repo "Settings" -> "Secrets and variables" ->
+  "Actions" -> "New repository secret") containing a LuaRocks API key with upload rights for
+  the module. (NOTE: the first upload must be done manual)
+
 
 ## 1.3 Workflows
 
