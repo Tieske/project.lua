@@ -3,6 +3,7 @@ This is a template for new Lua projects. It features document generation, testin
 [![Coveralls code coverage](https://img.shields.io/coveralls/github/[github-account-name]/[repo-name]?logo=coveralls)](https://coveralls.io/github/[github-account-name]/[repo-name])
 [![Lint](https://github.com/[github-account-name]/[repo-name]/workflows/Lint/badge.svg)](https://github.com/[github-account-name]/[repo-name]/actions/workflows/lint.yml)
 [![SemVer](https://img.shields.io/github/v/tag/[github-account-name]/[repo-name]?color=brightgreen&label=SemVer&logo=semver&sort=semver)](CHANGELOG.md)
+[![Luarocks](https://img.shields.io/luarocks/v/[github-account-name]/[repo-name]?label=Luarocks&logo=Lua)](https://luarocks.org/modules/[github-account-name]/[repo-name])
 
 # [repo-name]
 
