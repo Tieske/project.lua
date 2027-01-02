@@ -1,0 +1,10 @@
+.git
+.github
+docs
+doc_topics
+spec
+examples
+rockspecs
+*.rock
+*.stats.out
+*.report.out
