@@ -1,0 +1,98 @@
+name: Docker
+
+# NOTE: this workflow does not wait for the test suite to pass before building/pushing an
+# image.
+# - a release tag is only ever created on a commit that already passed CI and was merged
+#   (see the release process in CHANGELOG.md), so a tagged image is safe by construction.
+# - a push to `main` rebuilds the "dev" image on every commit; that one *can* ship on top
+#   of a broken commit. That's accepted here: "dev" is meant to track the bleeding edge of
+#   `main`, nothing more.
+# If that trade-off doesn't suit your project, add a step (or a `needs:` on another
+# workflow) that runs the test suite before the "Build and push" step below.
+
+concurrency:
+  # for PR's cancel the running task, if another commit is pushed
+  group: ${{ github.workflow }} ${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+on:
+  # build on PR (build-only, never pushed), on push-to-main (the "dev" image), and on
+  # release tags (the tagged image). Also allow manually re-running it.
+  pull_request: {}
+  push:
+    branches:
+    - main
+    tags:
+    - '*'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  docker:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # full tag history is needed to work out "is this tag the newest release" below
+          fetch-depth: 0
+
+      - name: Determine if this tag is the newest release
+        id: latest_check
+        run: |
+          newest=$(git tag -l | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)
+          if [ "$newest" = "${{ github.ref_name }}" ] ; then
+            echo "is_latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_latest=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/[github-account-name]/[module-name]
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+            type=raw,value=dev,enable={{is_default_branch}}
+          flavor: |
+            # don't trust metadata-action's own "latest" auto-mode; see
+            # https://github.com/docker/metadata-action/issues/326 -- it marks whichever
+            # tag was pushed most recently as "latest", even if an older/lower version is
+            # tagged after a newer one (e.g. a backported patch release). Only the tag
+            # that is actually the highest released version (per the step above) gets it.
+            latest=${{ steps.latest_check.outputs.is_latest }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Login to GitHub Container Registry
+        if: ${{ github.event_name != 'pull_request' && github.repository == '[github-account-name]/[repo-name]' }}
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          build-args: |
+            LUA_VERSION=5.4
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # only push from the canonical repo (never from a fork), and only for a push to
+          # `main` or a release tag -- never for a PR, and never for a manual dispatch run
+          # against some other branch.
+          push: >-
+            ${{
+              github.event_name != 'pull_request' &&
+              github.repository == '[github-account-name]/[repo-name]' &&
+              ( github.ref_name == 'main' || startsWith(github.ref, 'refs/tags/') )
+            }}

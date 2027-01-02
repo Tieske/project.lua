@@ -48,12 +48,24 @@ Here's a list of things to do when using this template:
 
 * If you don't need a CLI script, drop the `./bin` directory (and adjust `config.ld` and the `scm` rockspec)
 
+* If your project has no CLI/daemon to containerize (e.g. it's a pure library), drop the
+  `./Dockerfile`, `./.dockerignore`, and the `docker` workflow (`.github/workflows/docker.yml`)
+
 * Once CI has run for the first time, claim the project in its Coveralls settings so visitors can see the actual source files on Coveralls.
 
 * To let the `deploy` workflow upload new rockspecs to LuaRocks automatically, add a
   repository secret named `LUAROCKS_APIKEY` (repo "Settings" -> "Secrets and variables" ->
   "Actions" -> "New repository secret") containing a LuaRocks API key with upload rights for
   the module. (NOTE: the first upload must be done manual)
+
+* The `docker` workflow publishes images to the GitHub Container Registry (GHCR) using the
+  repo's built-in `GITHUB_TOKEN`, so there's no extra secret to add for it. There is one
+  manual, one-time step though: a brand new package always starts out **private**, whatever
+  the repo's own visibility is, and GHCR won't change that for you. After the workflow's
+  first successful push, go to the package's own page (linked from the repo's sidebar, or
+  under your account/org's "Packages" tab), open its Settings, and under "Danger Zone" use
+  "Change visibility" to make it Public. This is a one-way switch: once a package is public,
+  it can't be made private again.
 
 
 ## 1.3 Workflows
